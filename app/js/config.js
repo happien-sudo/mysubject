@@ -4,11 +4,11 @@
  * 주소가 비어 있으면 app/data 폴더의 예시 CSV를 씁니다.
  */
 export const SHEETS = {
-  universities: '',
+  universities: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ2JhM5RRRSPgzeNH_IpY49lP_cgH_FHHZhoP4UovnAK1f4_Spx7xeSAc8btwIi-ig_yx7fkYb3Cdcg/pub?single=true&output=csv&gid=1370874963',
   curricula: {
-    '2027': '',
-    '2026': '',
-    '2025': '',
+    '2027': 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ2JhM5RRRSPgzeNH_IpY49lP_cgH_FHHZhoP4UovnAK1f4_Spx7xeSAc8btwIi-ig_yx7fkYb3Cdcg/pub?single=true&output=csv&gid=461216737',
+    '2026': 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ2JhM5RRRSPgzeNH_IpY49lP_cgH_FHHZhoP4UovnAK1f4_Spx7xeSAc8btwIi-ig_yx7fkYb3Cdcg/pub?single=true&output=csv&gid=1382008553',
+    '2025': 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ2JhM5RRRSPgzeNH_IpY49lP_cgH_FHHZhoP4UovnAK1f4_Spx7xeSAc8btwIi-ig_yx7fkYb3Cdcg/pub?single=true&output=csv&gid=639101755',
   },
 };
 
