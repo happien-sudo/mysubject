@@ -18,7 +18,7 @@ export const LOCAL_FALLBACK = {
 };
 
 /** 화면과 출력지 머리에 쓰는 학교 이름 */
-export const SCHOOL_NAME = '';
+export const SCHOOL_NAME = '정명고등학교';
 
 export const JOINT_COURSE_NOTE = '우리 학교에 없는 과목은 공동교육과정이나 온라인학교로 들을 수 있어요. 담임 선생님과 상담하세요.';
 
