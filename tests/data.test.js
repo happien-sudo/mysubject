@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { loadData, DataUnavailableError } from '../app/js/data.js';
 import { loadState, saveState, clearState, readCache } from '../app/js/store.js';
 import { fx } from './helpers.js';
+import { SHEETS, LOCAL_FALLBACK } from '../app/js/config.js';
+
+const UNI_URLS = [SHEETS.universities, LOCAL_FALLBACK.universities].filter(Boolean);
 
 const memory = () => {
   const m = new Map();
@@ -10,7 +13,7 @@ const memory = () => {
 };
 const okFetch = async (url) => ({
   ok: true,
-  text: async () => fx(url.includes('universities') ? 'universities.csv' : 'curriculum-2027.csv'),
+  text: async () => fx(UNI_URLS.includes(url) ? 'universities.csv' : 'curriculum-2027.csv'),
 });
 const badFetch = async () => { throw new TypeError('offline'); };
 
