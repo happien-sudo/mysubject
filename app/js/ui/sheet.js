@@ -27,7 +27,7 @@ const listLine = (label, names) => {
 export function sheetView({ curriculum, selection, programs, student, year }) {
   const marks = subjectMarks(programs, curriculum, selection);
   const anyNotOffered = programs.some((p) => coverage(p, curriculum, selection).some((c) => c.notOffered.length));
-  return html`<article class="sheet ${programs.length >= 3 ? 'sheet--dense' : ''}" aria-label="출력지 미리보기">
+  return html`<article class="sheet" aria-label="출력지 미리보기">
     <header class="sheet__head">
       <div>
         <p class="sheet__school">${SCHOOL_NAME || ''} ${year}학년도 입학생</p>
@@ -72,6 +72,7 @@ export function sheetView({ curriculum, selection, programs, student, year }) {
         })}
       </section>`)}
     </div>
+    <p class="sheet__clipnote">내용이 길어 일부를 줄였어요. 원문은 화면의 희망 학과 단계에서 확인하세요.</p>
     ${anyNotOffered ? html`<p class="sheet__note">${JOINT_COURSE_NOTE}</p>` : ''}` : ''}
 
     <h2 class="sheet__h">담임 상담 메모</h2>

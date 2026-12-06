@@ -51,3 +51,19 @@ test('corrupt saved state is treated as empty', () => {
   storage.setItem('subject-planner:v1', '{not json');
   assert.equal(loadState(storage), null);
 });
+
+test('final-review #3: a 200 response that is not the sheet keeps the good cache', async () => {
+  const storage = memory();
+  await loadData('2027', { fetchFn: okFetch, storage });
+  const goodUni = readCache('universities', storage);
+  const htmlFetch = async () => ({ ok: true, text: async () => '<!DOCTYPE html><html><body>Sign in</body></html>' });
+  const r = await loadData('2027', { fetchFn: htmlFetch, storage });
+  assert.equal(r.fromCache, true);
+  assert.equal(r.programs.length, 1358);
+  assert.ok(r.curriculum.semesters.some((s) => s.groups.length));
+  assert.equal(readCache('universities', storage), goodUni);
+});
+test('final-review #3: a bad response with no cache throws DataUnavailableError', async () => {
+  const htmlFetch = async () => ({ ok: true, text: async () => '<html></html>' });
+  await assert.rejects(loadData('2027', { fetchFn: htmlFetch, storage: memory() }), DataUnavailableError);
+});

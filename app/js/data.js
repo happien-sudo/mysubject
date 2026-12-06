@@ -18,18 +18,39 @@ async function fetchText(url, fetchFn) {
   return res.text();
 }
 
-/** Fetch one CSV, caching the text; on failure use the cached text. */
-async function getCSV(key, url, { fetchFn, storage }) {
+/**
+ * Fetch one CSV and parse it. The text is cached only after it parsed into something usable,
+ * so a wrong link (e.g. a sign-in page with status 200) never replaces good data.
+ * On any failure the cached text is parsed instead.
+ */
+async function getParsed(key, url, parse, { fetchFn, storage }) {
   try {
     const text = await fetchText(url, fetchFn);
+    const value = parse(text);
     cacheData(key, text, storage);
-    return { text, fromCache: false };
+    return { value, fromCache: false };
   } catch (err) {
     const text = readCache(key, storage);
     if (text == null) throw new DataUnavailableError(err);
-    return { text, fromCache: true };
+    try {
+      return { value: parse(text), fromCache: true };
+    } catch (err2) {
+      throw new DataUnavailableError(err2);
+    }
   }
 }
+
+function parsePrograms(text) {
+  const programs = parseUniversities(parseCSV(text));
+  if (!programs.length) throw new Error('대학 자료에 모집단위가 없어요.');
+  return programs;
+}
+
+const curriculumParser = (year) => (text) => {
+  const curriculum = parseCurriculum(parseCSV(text), year);
+  if (!curriculum.semesters.some((s) => s.groups.length)) throw new Error('편제표에서 선택군을 찾지 못했어요.');
+  return curriculum;
+};
 
 /**
  * @param {string} year 입학년도
@@ -40,12 +61,8 @@ export async function loadData(year, { fetchFn = globalThis.fetch?.bind(globalTh
   const curUrl = SHEETS.curricula[year] || LOCAL_FALLBACK.curricula[year];
   if (!curUrl) throw new DataUnavailableError(new Error(`no curriculum for ${year}`));
   const [uni, cur] = await Promise.all([
-    getCSV('universities', uniUrl, { fetchFn, storage }),
-    getCSV(`curriculum-${year}`, curUrl, { fetchFn, storage }),
+    getParsed('universities', uniUrl, parsePrograms, { fetchFn, storage }),
+    getParsed(`curriculum-${year}`, curUrl, curriculumParser(year), { fetchFn, storage }),
   ]);
-  return {
-    programs: parseUniversities(parseCSV(uni.text)),
-    curriculum: parseCurriculum(parseCSV(cur.text), year),
-    fromCache: uni.fromCache || cur.fromCache,
-  };
+  return { programs: uni.value, curriculum: cur.value, fromCache: uni.fromCache || cur.fromCache };
 }

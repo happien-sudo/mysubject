@@ -1,7 +1,7 @@
 /** @typedef {{ name: string, raw: string, kind: '일'|'진'|'융'|null, credits: number|null }} Subject */
 /** @typedef {{ id: string, semester: string, pick: number, credits: number, subjects: Subject[] }} Group */
 /** @typedef {{ key: string, label: string, fixed: Subject[], groups: Group[] }} Semester */
-/** @typedef {{ year: string, semesters: Semester[] }} Curriculum */
+/** @typedef {{ year: string, semesters: Semester[], firstYear: Subject[] }} Curriculum  firstYear: 1학년 과목(선택 화면에는 안 나오지만 들은 과목으로 친다) */
 
 const SEMESTERS = [
   ['2학년 1학기', '2-1'], ['2학년 2학기', '2-2'], ['3학년 1학기', '3-1'], ['3학년 2학기', '3-2'],
@@ -85,5 +85,13 @@ export function parseCurriculum(rows, year) {
     }
     return { key, label, fixed, groups };
   });
-  return { year, semesters };
+  const firstYear = [];
+  for (const label of ['1학년 1학기', '1학년 2학기']) {
+    const col = header.indexOf(label);
+    if (col < 0) continue;
+    for (let i = fixedStart; i < fixedEnd; i++) {
+      if (clean(rows[i][col])) firstYear.push(parseSubjectCell(rows[i][col], rows[i][col + 1]));
+    }
+  }
+  return { year, semesters, firstYear };
 }

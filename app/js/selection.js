@@ -40,9 +40,10 @@ export function groupStatus(state, curriculum) {
   });
 }
 
-/** Names the school offers in 2·3학년 (alternation cells split into their parts). */
+/** Names the school offers in all grades (alternation cells split into their parts). */
 export function schoolSubjects(curriculum) {
   const names = [];
+  for (const s of curriculum.firstYear ?? []) names.push(...s.name.split(' ↔ '));
   for (const sem of curriculum.semesters) {
     for (const s of sem.fixed) names.push(...s.name.split(' ↔ '));
     for (const g of sem.groups) for (const s of g.subjects) names.push(s.name);
@@ -50,9 +51,9 @@ export function schoolSubjects(curriculum) {
   return [...new Set(names)];
 }
 
-/** Subjects the student will take: school-assigned ones (not alternations) plus chosen electives. */
+/** Subjects the student will take: school-assigned ones in any grade (not alternations) plus chosen electives. */
 export function takenSubjects(state, curriculum) {
-  const fixed = curriculum.semesters.flatMap((s) => s.fixed).filter((s) => !s.name.includes('↔')).map((s) => s.name);
+  const fixed = [...(curriculum.firstYear ?? []), ...curriculum.semesters.flatMap((s) => s.fixed)].filter((s) => !s.name.includes('↔')).map((s) => s.name);
   return [...new Set([...fixed, ...Object.values(state).flat()])];
 }
 
@@ -68,6 +69,9 @@ export function coverage(program, curriculum, state) {
   const taken = takenSubjects(state, curriculum);
   const takenKeys = new Set(taken.map(normalizeName));
   const dictionary = [...offered, ...NATIONAL_SUBJECTS];
+  // 교과 단위 충족은 2·3학년 과목만 센다(1학년 공통 과목은 모두가 듣는다)
+  const firstYearKeys = new Set((curriculum.firstYear ?? []).map((s) => normalizeName(s.name)));
+  const upper = taken.filter((n) => !firstYearKeys.has(normalizeName(n)));
 
   const parts = program.merged
     ? [['반영', program.core]]
@@ -81,7 +85,7 @@ export function coverage(program, curriculum, state) {
       found: subjects,
       chosen: subjects.filter((n) => takenKeys.has(normalizeName(n))),
       notOffered: subjects.filter((n) => !offeredKeys.has(normalizeName(n))),
-      areas: areas.map((area) => ({ area, chosen: taken.filter((n) => areaOf(n) === area) })),
+      areas: areas.map((area) => ({ area, chosen: upper.filter((n) => areaOf(n) === area) })),
     };
   });
 }

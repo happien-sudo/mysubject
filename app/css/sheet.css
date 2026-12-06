@@ -1,6 +1,6 @@
 /* A4 출력지 — 화면 미리보기와 인쇄에 같이 쓴다. 흑백 출력에서도 읽히도록 색보다 굵기·기호로 구분한다. */
 .sheet {
-  width: 210mm; min-height: 297mm; padding: 12mm 13mm; background: #fff; color: #111;
+  width: 210mm; height: 297mm; overflow: hidden; padding: 12mm 13mm; background: #fff; color: #111;
   font-size: 9.5pt; line-height: 1.45; display: flex; flex-direction: column; gap: 2.2mm;
 }
 .sheet h1, .sheet h2, .sheet h3, .sheet p { margin: 0; }
@@ -28,11 +28,16 @@
 .sheet__orig { color: #555; font-size: 8pt; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
 .sheet__miss { font-size: 8.5pt; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sheet__note { font-size: 8.5pt; border-left: 1.5pt solid #111; padding-left: 2mm; }
-.sheet__memo { flex: 1 0 26mm; min-height: 26mm; border: 0.6pt solid #888;
+.sheet__memo { flex: 1 0 40mm; min-height: 40mm; border: 0.6pt solid #888;
   background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 7.5mm, #ccc 7.5mm, #ccc 7.8mm); }
 .sheet__sign { display: flex; justify-content: flex-end; gap: 12mm; font-size: 9.5pt; padding-top: 2mm; }
-.sheet--dense .sheet__orig { -webkit-line-clamp: 2; font-size: 7.5pt; }
-.sheet--dense .sheet__miss { -webkit-line-clamp: 1; font-size: 8pt; }
-.sheet--dense .sheet__plan td { padding: 1mm 1.6mm; }
-.sheet--dense .sheet__plan li { font-size: 8.5pt; }
-.sheet--dense { gap: 1.6mm; }
+/* 내용이 넘칠 때 fitSheet()가 단계를 올린다: 1 촘촘하게 → 2 원문 1줄 → 3 원문 숨김. 그래도 넘치면 안내문을 보인다 */
+.fit-1 { gap: 1.6mm; }
+.fit-1 .sheet__orig { -webkit-line-clamp: 2; font-size: 7.5pt; }
+.fit-1 .sheet__miss { -webkit-line-clamp: 1; font-size: 8pt; }
+.fit-1 .sheet__plan td { padding: 1mm 1.6mm; }
+.fit-1 .sheet__plan li { font-size: 8.5pt; }
+.fit-2 .sheet__orig { -webkit-line-clamp: 1; }
+.fit-3 .sheet__orig { display: none; }
+.sheet__clipnote { display: none; font-size: 8.5pt; font-weight: 650; }
+.sheet.is-clipped .sheet__clipnote { display: block; }

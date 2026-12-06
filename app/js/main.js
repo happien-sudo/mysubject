@@ -9,6 +9,7 @@ import { programsView, resultsList, MAX_PROGRAMS } from './ui/programs.js';
 import { chooserView } from './ui/chooser.js';
 import { reviewView } from './ui/review.js';
 import { sheetView } from './ui/sheet.js';
+import { fitSheet } from './ui/fit.js';
 
 const EMPTY = { year: null, programIds: [], selection: {}, student: { id: '', name: '' } };
 const app = {
@@ -91,9 +92,46 @@ async function render() {
     main.innerHTML = String(chooserView({ ...ctx(), tab: app.tab }));
   } else if (view === 'review') {
     main.innerHTML = String(reviewView(ctx()));
+    fitPreview();
   } else {
     location.hash = '#programs';
   }
+}
+
+function fitPreview() {
+  const s = $('.sheet-preview .sheet');
+  if (s) fitSheet(s);
+}
+
+/** Render the printable sheet into #sheet-root (used by the 출력하기 button and by Ctrl+P). */
+function prepareSheet() {
+  const root = $('#sheet-root');
+  if (!app.data || !app.state.year || app.data.curriculum.year !== app.state.year) {
+    root.innerHTML = '';
+    document.body.classList.remove('has-sheet');
+    return;
+  }
+  root.innerHTML = String(sheetView(ctx()));
+  root.style.cssText = 'display:block;position:absolute;left:-10000px;top:0';
+  fitSheet(root.querySelector('.sheet'));
+  root.style.cssText = '';
+  document.body.classList.add('has-sheet');
+}
+let printRequested = false;
+
+/** In-app confirmation (never the browser's confirm()). The safe choice is the default button. */
+function askConfirm({ title, body, yes, no, onYes, onNo }) {
+  const dlg = $('#confirm');
+  dlg.innerHTML = String(html`<form method="dialog">
+    <div class="dialog__head"><h2 id="confirm-title">${title}</h2></div>
+    <div class="dialog__body"><p>${body}</p></div>
+    <div class="dialog__foot">
+      <button class="btn" value="yes">${yes}</button>
+      <button class="btn btn--primary" value="keep" autofocus>${no}</button>
+    </div></form>`);
+  dlg.onclose = () => (dlg.returnValue === 'yes' ? onYes?.() : onNo?.());
+  dlg.returnValue = '';
+  dlg.showModal();
 }
 
 function toast(msg) {
@@ -108,12 +146,26 @@ function toast(msg) {
 main.addEventListener('submit', (e) => {
   if (e.target.id === 'start-form') {
     e.preventDefault();
-    const year = new FormData(e.target).get('year');
+    const year = String(new FormData(e.target).get('year') ?? '');
     if (!year) return;
-    if (app.state.year && app.state.year !== year) app.state = { ...EMPTY, student: app.state.student };
-    app.state.year = String(year);
-    persist();
-    location.hash = '#programs';
+    const go = () => {
+      app.state.year = year;
+      app.error = null;
+      persist();
+      location.hash = '#programs';
+    };
+    const hasWork = app.state.programIds.length || Object.values(app.state.selection).some((n) => n.length);
+    if (app.state.year && app.state.year !== year && hasWork) {
+      askConfirm({
+        title: '입학년도를 바꿀까요?',
+        body: `${app.state.year}년 입학으로 고른 학과와 과목이 지워져요. 편제표가 해마다 달라서 그대로 옮길 수 없어요.`,
+        yes: '바꾸고 지우기', no: '그대로 두기',
+        onYes: () => { app.state = { ...EMPTY, student: app.state.student }; go(); },
+        onNo: () => { const r = $(`input[name=year][value="${app.state.year}"]`); if (r) r.checked = true; },
+      });
+      return;
+    }
+    go();
   }
   if (e.target.id === 'student-form') e.preventDefault();
 });
@@ -134,7 +186,7 @@ main.addEventListener('input', (e) => {
     app.state.student = { ...app.state.student, [e.target.name]: e.target.value.trim() };
     persist();
     const preview = $('.sheet-preview');
-    if (preview) preview.innerHTML = String(sheetView(ctx()));
+    if (preview) { preview.innerHTML = String(sheetView(ctx())); fitPreview(); }
   }
 });
 
@@ -167,7 +219,8 @@ main.addEventListener('click', (e) => {
     app.tab = el.dataset.tab;
     if (action === 'tab') { render(); $(`#tab-${app.tab}`)?.focus(); window.scrollTo(0, 0); }
   } else if (action === 'print') {
-    $('#sheet-root').innerHTML = String(sheetView(ctx()));
+    printRequested = true;
+    prepareSheet();
     window.print();
   } else if (action === 'retry') {
     app.error = null; render();
@@ -182,26 +235,23 @@ main.addEventListener('keydown', (e) => {
   tabs[(i + tabs.length) % tabs.length].click();
 });
 
+window.addEventListener('beforeprint', prepareSheet);
+
 window.addEventListener('afterprint', () => {
-  if (route() !== 'review') return;
-  const dlg = $('#confirm');
-  dlg.innerHTML = String(html`<form method="dialog">
-    <div class="dialog__head"><h2 id="confirm-title">이 기기에서 기록을 지울까요?</h2></div>
-    <div class="dialog__body"><p>학교 컴퓨터처럼 여러 사람이 쓰는 기기라면 지우는 게 좋아요. 내 기기라면 남겨 두고 나중에 고칠 수 있어요.</p></div>
-    <div class="dialog__foot">
-      <button class="btn" value="keep">남겨 두기</button>
-      <button class="btn btn--primary" value="clear">지우기</button>
-    </div></form>`);
-  dlg.onclose = () => {
-    if (dlg.returnValue === 'clear') {
+  if (!printRequested) return;
+  printRequested = false;
+  askConfirm({
+    title: '이 기기에서 기록을 지울까요?',
+    body: '학교 컴퓨터처럼 여러 사람이 쓰는 기기라면 지우는 게 좋아요. 내 기기라면 남겨 두고 나중에 고칠 수 있어요.',
+    yes: '지우기', no: '남겨 두기',
+    onYes: () => {
       clearState();
       app.state = { ...EMPTY, student: { id: '', name: '' } };
       app.tab = '2-1'; app.query = '';
       location.hash = '#start';
       toast('기록을 지웠어요.');
-    }
-  };
-  dlg.showModal();
+    },
+  });
 });
 
 /* ---------- 안내 ---------- */

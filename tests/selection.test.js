@@ -65,3 +65,10 @@ test('coverage reports 교과-level entries with chosen electives of that 교과
   assert.deepEqual(sci.chosen, ['물리학', '화학']);
   assert.ok(only.areas.find((a) => a.area === '수학').chosen.includes('대수'));
 });
+
+test('final-review #4: 1학년 subjects count as offered and taken', () => {
+  const p = { ...prog('경희대', '화학과'), core: '체육1, 통합사회1', recommended: '', merged: true };
+  const [only] = coverage(p, cur, {});
+  assert.deepEqual(only.notOffered, []);
+  assert.deepEqual(only.chosen, ['체육1', '통합사회1']);
+});
