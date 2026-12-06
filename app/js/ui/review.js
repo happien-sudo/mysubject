@@ -2,13 +2,12 @@ import { html } from './dom.js';
 import { groupStatus } from '../selection.js';
 import { sheetView } from './sheet.js';
 import { semesterLabel } from './chooser.js';
-import { creditSummary, KEM_WARNING } from '../credits.js';
+import { checksPanel } from './chooser.js';
 
 export function reviewView(ctx) {
-  const { curriculum, selection, student } = ctx;
+  const { curriculum, selection, student, check } = ctx;
   const todo = groupStatus(selection, curriculum).filter((g) => !g.ok);
   const ready = todo.length === 0;
-  const credits = creditSummary(selection, curriculum);
   return html`<div class="wrap">
     <div class="page-head">
       <div>
@@ -26,13 +25,14 @@ export function reviewView(ctx) {
           ${ready ? html`<p class="ok-line">모든 선택군을 다 골랐어요.</p>` : html`
             <p><strong>아직 덜 고른 선택군이 ${todo.length}개 있어요.</strong></p>
             <ul class="todo">${todo.map((g) => html`<li><a href="#choose" data-action="goto-tab" data-tab="${g.semester}">${semesterLabel(g.semester)} 선택군 ${g.id.split('-')[2]}</a> ${g.chosen}/${g.pick}개</li>`)}</ul>`}
-          ${credits.overKemLimit ? html`<p class="kem-warn" role="alert">국·영·수 합계 ${credits.kem}학점. ${KEM_WARNING}</p>` : ''}
+          ${check.issues.some((i) => i.level === 'error') ? html`<p class="kem-warn" role="alert">과목 선택 유의사항에 맞지 않는 곳이 ${check.issues.filter((i) => i.level === 'error').length}군데 있어요. 아래 점검 내용을 보고 고쳐 주세요.</p>` : ''}
           <div class="actions">
             <button type="button" class="btn btn--primary" data-action="print" ${ready ? '' : html`disabled`}>출력하기</button>
             <a class="btn btn--quiet" href="#choose">과목 고치기</a>
           </div>
           <p class="muted" style="font-size:.8125rem">PDF로 저장하려면 출력 창에서 대상(프린터)을 'PDF로 저장'으로 바꾸세요.</p>
         </div>
+        ${checksPanel(check, { link: 'goto' })}
       </div>
       <div class="sheet-preview">${sheetView(ctx)}</div>
     </div>

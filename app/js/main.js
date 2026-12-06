@@ -1,5 +1,6 @@
 import { loadData, DataUnavailableError } from './data.js';
 import { loadState, saveState, clearState } from './store.js';
+import { checkPlan } from './rules.js';
 import { toggleSubject, pruneSelection } from './selection.js';
 import { SCHOOL_NAME } from './config.js';
 import { GUIDE } from './guide.js';
@@ -11,7 +12,7 @@ import { reviewView } from './ui/review.js';
 import { sheetView } from './ui/sheet.js';
 import { fitSheet } from './ui/fit.js';
 
-const EMPTY = { year: null, programIds: [], selection: {}, student: { id: '', name: '' } };
+const EMPTY = { year: null, programIds: [], selection: {}, student: { id: '', name: '' }, scienceFocus: undefined };
 const app = {
   state: { ...EMPTY, ...(loadState() ?? {}) },
   data: null,        // { programs, curriculum, fromCache }
@@ -40,6 +41,7 @@ function ctx() {
     programs: pickedPrograms(),
     student: app.state.student,
     year: app.state.year,
+    check: checkPlan(app.state.selection, app.data.curriculum, { scienceFocus: app.state.scienceFocus }),
   };
 }
 
@@ -209,6 +211,12 @@ main.addEventListener('click', (e) => {
     if (app.state.programIds.length >= MAX_PROGRAMS) { toast(`희망 학과는 ${MAX_PROGRAMS}개까지 담을 수 있어요.`); return; }
     if (!app.state.programIds.includes(el.dataset.id)) app.state.programIds = [...app.state.programIds, el.dataset.id];
     persist(); render();
+  } else if (action === 'jump-checks') {
+    const box = $('#checks');
+    box?.scrollIntoView({ behavior: 'smooth', block: 'start' }); box?.focus({ preventScroll: true });
+  } else if (action === 'science-focus') {
+    app.state.scienceFocus = el.checked;
+    persist(); render();
   } else if (action === 'remove-program') {
     app.state.programIds = app.state.programIds.filter((id) => id !== el.dataset.id);
     persist(); render();
@@ -216,6 +224,10 @@ main.addEventListener('click', (e) => {
     const before = app.state.selection;
     app.state.selection = toggleSubject(before, app.data.curriculum, el.dataset.group, el.dataset.name);
     if (before === app.state.selection) toast('다른 선택군에서 이미 고른 과목이에요.');
+    else {
+      const was = checkPlan(before, app.data.curriculum).kem.over;
+      if (!was && checkPlan(app.state.selection, app.data.curriculum).kem.over) toast('국어·영어·수학이 81학점을 넘었어요. 다른 과목으로 바꿔 주세요.');
+    }
     persist();
     const y = window.scrollY;
     render();

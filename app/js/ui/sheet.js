@@ -4,7 +4,8 @@ import { normalizeName } from '../match.js';
 import { MARK, MARK_LABEL, kindOf, subjectMarks } from './common.js';
 import { semesterLabel } from './chooser.js';
 import { SCHOOL_NAME, JOINT_COURSE_NOTE } from '../config.js';
-import { creditSummary, isScienceFocus, KEM_WARNING } from '../credits.js';
+import { creditSummary, KEM_WARNING } from '../credits.js';
+import { checkPlan } from '../rules.js';
 
 const today = () => {
   const d = new Date();
@@ -29,11 +30,12 @@ const listLine = (label, names) => {
 };
 
 /** The one-page A4 handout. Used both for the on-screen preview and for printing. */
-export function sheetView({ curriculum, selection, programs, student, year }) {
+export function sheetView({ curriculum, selection, programs, student, year, check }) {
   const marks = subjectMarks(programs, curriculum, selection);
   const allSems = [...(curriculum.earlier ?? []), ...curriculum.semesters];
   const credits = creditSummary(selection, curriculum);
-  const science = isScienceFocus(selection, curriculum);
+  const { science } = check ?? checkPlan(selection, curriculum);
+  const sciMissing = science.wanted ? science.items.filter((i) => !i.ok && i.level === 'error') : [];
   const anyNotOffered = programs.some((p) => coverage(p, curriculum, selection).some((c) => c.notOffered.length));
   return html`<article class="sheet" aria-label="출력지 미리보기">
     <header class="sheet__head">
@@ -50,7 +52,7 @@ export function sheetView({ curriculum, selection, programs, student, year }) {
         : '아직 정하지 않음'}</td></tr>
     </table>
 
-    <h2 class="sheet__h">학기별 과목${science ? html` <span class="sheet__badge">과학중점과정</span>` : ''}</h2>
+    <h2 class="sheet__h">학기별 과목${science.wanted ? html` <span class="sheet__badge ${sciMissing.length ? 'sheet__badge--todo' : ''}">${sciMissing.length ? '과학중점과정 희망 (요건 미충족)' : '과학중점과정'}</span>` : ''}</h2>
     <table class="sheet__plan">
       <thead><tr>${allSems.map((s) => html`<th>${semesterLabel(s.key)}<span class="th-cr">${semCredits(s, selection)}학점</span></th>`)}</tr></thead>
       <tbody><tr>${allSems.map((s) => html`<td>
@@ -65,6 +67,7 @@ export function sheetView({ curriculum, selection, programs, student, year }) {
       <tbody><tr>${credits.groups.map((g) => html`<td>${g.credits}</td>`)}<td class="kem">${credits.kem}</td><td class="sum">${credits.total}</td></tr></tbody>
     </table>
     ${credits.overKemLimit ? html`<p class="sheet__kemwarn">${KEM_WARNING}</p>` : ''}
+    ${sciMissing.length ? html`<p class="sheet__kemwarn">과학중점과정 요건 미충족: ${sciMissing.map((i) => `${i.label} (현재 ${i.have}${i.unit ?? '과목'})`).join(' / ')}</p>` : ''}
     <p class="sheet__legend"><span class="lg-pick">내가 고른 과목</span> &nbsp; <span class="lg-fixed">학교가 정한 과목</span> &nbsp; 숫자: 학점 &nbsp; 생활·교양: 기술·가정, 정보, 제2외국어, 한문, 교양 &nbsp; ${MARK.core} 핵심 &nbsp; ${MARK.rec} 권장 &nbsp; ${MARK.merged} 반영(구분 없음)</p>
 
     ${programs.length ? html`<h2 class="sheet__h">희망 학과별 요구 과목</h2>

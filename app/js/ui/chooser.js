@@ -78,7 +78,34 @@ export function coverageSummary(programs, curriculum, selection) {
   </section>`;
 }
 
-export function chooserView({ curriculum, selection, programs, tab }) {
+/** 선택 유의사항: 국·영·수 81학점과 과학중점과정 요건을 고르는 동안 바로 보여 준다 */
+export function checksPanel(check, { link = 'tab' } = {}) {
+  const { kem, science } = check;
+  const pct = Math.min(100, Math.round((kem.used / kem.limit) * 100));
+  const go = (tab, text) => link === 'tab'
+    ? html`<button type="button" class="linkish" data-action="tab" data-tab="${tab}">${text}</button>`
+    : html`<a href="#choose" data-action="goto-tab" data-tab="${tab}">${text}</a>`;
+  const forced = kem.forced.map((f) => html` + ${f.label} ${f.credits}학점`);
+  const kemIssue = check.issues.find((i) => i.id === 'kem');
+  return html`<section class="panel checks" id="checks" tabindex="-1" aria-label="선택 유의사항 점검">
+    <h2>선택 유의사항 점검</h2>
+    <div class="cover__row"><span>국어·영어·수학 합계</span><span><strong class="${kem.over ? 'is-over' : ''}">${kem.used}</strong> / ${kem.limit}학점</span></div>
+    <div class="meter ${kem.over ? 'meter--over' : ''}" aria-hidden="true"><span style="width:${pct}%"></span></div>
+    <p class="checks__note">학교 지정 ${kem.fixed}학점${forced}을 빼면, 직접 고르는 국·영·수 과목은 <strong>${kem.room}학점(${Math.floor(kem.room / 3)}과목)</strong>까지예요. 지금 ${kem.chosen}학점 골랐어요.</p>
+    ${kemIssue ? html`<p class="checks__alert" role="alert">${kemIssue.text} ${kemIssue.tab ? go(kemIssue.tab, '고치러 가기') : ''}</p>` : ''}
+    <label class="checks__toggle"><input type="checkbox" data-action="science-focus" ${science.wanted ? html`checked` : ''}> 과학중점과정을 희망해요</label>
+    ${science.wanted ? html`<ul class="checks__list">
+      ${science.items.map((i) => html`<li class="${i.ok ? 'is-ok' : i.level === 'warn' ? 'is-warn' : 'is-bad'}">
+        <span class="checks__icon" aria-hidden="true">${i.ok ? '✓' : '!'}</span>
+        <span>${i.label} <span class="checks__have">(${i.have}/${i.need}${i.unit ?? '과목'})</span>
+        ${i.ok ? '' : go(i.tab, `${semesterLabel(i.tab)} 보기`)}</span>
+      </li>`)}
+    </ul>
+    ${science.ok ? html`<p class="checks__ok">과학중점과정 요건을 모두 채웠어요.</p>` : ''}` : ''}
+  </section>`;
+}
+
+export function chooserView({ curriculum, selection, programs, tab, check }) {
   const marks = subjectMarks(programs, curriculum, selection);
   const status = groupStatus(selection, curriculum);
   const current = curriculum.semesters.find((s) => s.key === tab) ?? curriculum.semesters[0];
@@ -106,6 +133,7 @@ export function chooserView({ curriculum, selection, programs, tab }) {
             </button>`;
           })}
         </div>
+        ${check.issues.some((i) => i.level === 'error') ? html`<p class="checks-jump" role="status">과목 선택 유의사항에 맞지 않는 곳이 ${check.issues.filter((i) => i.level === 'error').length}군데 있어요. <button type="button" class="linkish" data-action="jump-checks">점검 내용 보기</button></p>` : ''}
         <div id="panel-sem" role="tabpanel" aria-labelledby="tab-${current.key}">
           ${current.fixed.length ? html`<section class="panel fixed">
             <h3>학교가 정한 과목 (모두 들어요)</h3>
@@ -125,6 +153,7 @@ export function chooserView({ curriculum, selection, programs, tab }) {
         </div>
       </div>
       <aside class="plan">
+        ${checksPanel(check)}
         ${timetable(curriculum, selection)}
         ${coverageSummary(programs, curriculum, selection)}
       </aside>

@@ -297,3 +297,26 @@ a { color: var(--board); }
 }
 
 .kem-warn { margin: .75rem 0 0; padding: .625rem .75rem; border-left: 3px solid var(--core, #b42318); background: #fbeceb; color: var(--core, #b42318); font-weight: 650; font-size: .875rem; line-height: 1.5; }
+
+/* 선택 유의사항 점검 */
+.checks-jump { display: none; margin: 0 0 1rem; padding: .625rem .75rem; border-left: 3px solid var(--core); background: var(--core-soft); color: var(--core); font-size: var(--fs-sm); font-weight: 600; line-height: 1.5; }
+.checks { padding: 1rem; margin-bottom: 1rem; scroll-margin-top: 5rem; }
+.checks h2 { font-size: var(--fs-md); font-weight: 700; margin-bottom: .5rem; }
+.checks .is-over { color: var(--core); }
+.meter--over span { background: var(--core); }
+.checks__note { font-size: var(--fs-sm); color: var(--muted); line-height: 1.55; }
+.checks__note strong { color: var(--ink); font-weight: 650; }
+.checks__alert { margin-top: .625rem; padding: .5rem .625rem; border-left: 3px solid var(--core); background: var(--core-soft); color: var(--core); font-size: var(--fs-sm); font-weight: 600; line-height: 1.5; }
+.checks__toggle { display: flex; align-items: center; gap: .5rem; margin-top: .875rem; padding-top: .75rem; border-top: 1px solid var(--line); font-size: var(--fs-sm); font-weight: 650; cursor: pointer; }
+.checks__toggle input { width: 1.05rem; height: 1.05rem; accent-color: var(--board); }
+.checks__list { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .375rem; font-size: var(--fs-sm); line-height: 1.45; }
+.checks__list li { display: grid; grid-template-columns: 1.1rem 1fr; gap: .375rem; }
+.checks__icon { font-weight: 800; text-align: center; }
+.checks__list .is-ok { color: var(--muted); }
+.checks__list .is-ok .checks__icon { color: var(--board); }
+.checks__list .is-bad { color: var(--core); }
+.checks__list .is-warn { color: #8a5a00; }
+.checks__have { white-space: nowrap; }
+.checks__ok { margin-top: .5rem; font-size: var(--fs-sm); font-weight: 650; color: var(--board); }
+.checks a, .linkish { color: inherit; font: inherit; font-weight: 650; text-decoration: underline; text-underline-offset: 2px; background: none; border: 0; padding: 0; cursor: pointer; }
+@media (max-width: 960px) { .checks-jump { display: block; } }
