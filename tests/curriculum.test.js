@@ -31,3 +31,10 @@ test('parseSubjectCell strips kind suffix and keeps raw', () => {
   assert.deepEqual(parseSubjectCell('미적분Ⅱ(진)', '3\n[택1]'), { name: '미적분Ⅱ', raw: '미적분Ⅱ(진)', kind: '진', credits: 3 });
   assert.equal(parseSubjectCell('융합사고 수학', '3').kind, null);
 });
+
+test('1학년 semesters are kept with their own keys', () => {
+  assert.deepEqual(c.earlier.map((s) => s.key), ['1-1', '1-2']);
+  assert.ok(c.earlier[0].fixed.some((s) => s.name === '공통국어1'));
+  assert.ok(c.earlier[1].fixed.some((s) => s.name === '공통국어2'));
+  assert.equal(c.firstYear.length, c.earlier[0].fixed.length + c.earlier[1].fixed.length);
+});

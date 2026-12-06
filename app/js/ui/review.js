@@ -17,8 +17,8 @@ export function reviewView(ctx) {
     <div class="review">
       <div class="review__side">
         <form class="panel" id="student-form" autocomplete="off">
-          <div class="field"><label for="sid">학번</label><input class="input" id="sid" name="id" inputmode="numeric" maxlength="10" value="${student.id}" placeholder="예: 10305"></div>
-          <div class="field"><label for="sname">이름</label><input class="input" id="sname" name="name" maxlength="20" value="${student.name}"></div>
+          <div class="field"><label for="sid">학번</label><input class="input" id="sid" name="studentId" inputmode="numeric" maxlength="10" value="${student.id}" placeholder="예: 10305"></div>
+          <div class="field"><label for="sname">이름</label><input class="input" id="sname" name="studentName" maxlength="20" value="${student.name}"></div>
         </form>
         <div class="panel">
           ${ready ? html`<p class="ok-line">모든 선택군을 다 골랐어요.</p>` : html`

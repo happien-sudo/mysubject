@@ -1,4 +1,8 @@
 import sys, json
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools') if '__file__' in globals() else 'tools')
+sys.path.insert(0, '/home/claude/subject-planner/tools')
+from local_sheets import serve_local_sheets
 from playwright.sync_api import sync_playwright
 BASE = 'http://localhost:8000/'
 errors = []
@@ -6,6 +10,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     for w, h, tag in [(1280, 900, 'desk'), (375, 800, 'mob')]:
         pg = b.new_page(viewport={'width': w, 'height': h})
+        serve_local_sheets(pg)
         pg.on('console', lambda m: m.type == 'error' and errors.append(m.text))
         pg.on('pageerror', lambda e: errors.append(str(e)))
         pg.goto(BASE); pg.wait_for_timeout(800)

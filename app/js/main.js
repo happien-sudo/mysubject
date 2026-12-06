@@ -167,7 +167,7 @@ main.addEventListener('submit', (e) => {
     }
     go();
   }
-  if (e.target.id === 'student-form') e.preventDefault();
+  if (e.target.getAttribute('id') === 'student-form') e.preventDefault();
 });
 
 main.addEventListener('change', (e) => {
@@ -182,8 +182,11 @@ main.addEventListener('input', (e) => {
     app.query = e.target.value;
     $('#search-results').innerHTML = String(resultsList(app.data.programs, app.query, app.state.programIds));
   }
-  if (e.target.form?.id === 'student-form') {
-    app.state.student = { ...app.state.student, [e.target.name]: e.target.value.trim() };
+  // 입력칸 이름을 'id'로 두면 form.id가 그 입력칸을 가리키게 되어 저장이 안 됐다 — 이름을 studentId/studentName으로 쓴다
+  if (e.target.closest('#student-form')) {
+    const key = { studentId: 'id', studentName: 'name' }[e.target.name];
+    if (!key) return;
+    app.state.student = { ...app.state.student, [key]: e.target.value.trim() };
     persist();
     const preview = $('.sheet-preview');
     if (preview) { preview.innerHTML = String(sheetView(ctx())); fitPreview(); }

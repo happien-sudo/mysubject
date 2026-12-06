@@ -13,30 +13,29 @@
 .sheet__who th { width: 20mm; background: #f1f2f0; font-weight: 650; white-space: nowrap; }
 .sheet__prog { margin-right: 4mm; white-space: nowrap; }
 .sheet__h { font-size: 10.5pt; font-weight: 750; margin-top: 1.5mm !important; }
-.sheet__plan th { border: 0.6pt solid #888; background: #f1f2f0; padding: 1mm; font-weight: 650; width: 25%; }
-.sheet__plan td { border: 0.6pt solid #888; padding: 1.4mm 2mm; vertical-align: top; }
+.sheet__plan { table-layout: fixed; }
+.sheet__plan th { border: 0.6pt solid #888; background: #f1f2f0; padding: 1mm .5mm; font-weight: 650; font-size: 8.5pt; }
+.sheet__plan td { border: 0.6pt solid #888; padding: 1.2mm 1.4mm; vertical-align: top; font-size: 8.5pt; line-height: 1.35; }
 .sheet__plan ul { list-style: none; margin: 0; padding: 0; }
 .sheet__plan li { padding: .15mm 0; }
 .sheet__plan li.is-pick { font-weight: 700; }
-.sheet__plan li.is-fixed { color: #666; }
+.sheet__plan li.is-fixed { color: #444; }
 .sm { display: inline-block; width: 1.1em; font-size: .85em; }
 .sheet__legend { font-size: 8pt; color: #555; }
-.sheet__cover { display: grid; gap: 2mm; flex: 0 1 auto; min-height: 0; overflow: hidden; }
+.sheet__cover { display: grid; align-content: start; gap: 2mm; flex: 1 1 auto; min-height: 0; overflow: hidden; }
 .sheet__cover section { border: 0.6pt solid #888; padding: 1.6mm 2.4mm; break-inside: avoid; }
 .sheet__cover h3 { font-size: 9.5pt; font-weight: 750; }
 .sheet__req { margin-top: .8mm; }
 .sheet__orig { color: #555; font-size: 8pt; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
 .sheet__miss { font-size: 8.5pt; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sheet__note { font-size: 8.5pt; border-left: 1.5pt solid #111; padding-left: 2mm; }
-.sheet__memo { flex: 1 0 40mm; min-height: 40mm; border: 0.6pt solid #888;
-  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 7.5mm, #ccc 7.5mm, #ccc 7.8mm); }
 .sheet__sign { display: flex; justify-content: flex-end; gap: 12mm; font-size: 9.5pt; padding-top: 2mm; }
 /* 내용이 넘칠 때 fitSheet()가 단계를 올린다: 1 촘촘하게 → 2 원문 1줄 → 3 원문 숨김. 그래도 넘치면 안내문을 보인다 */
 .fit-1 { gap: 1.6mm; }
 .fit-1 .sheet__orig { -webkit-line-clamp: 2; font-size: 7.5pt; }
 .fit-1 .sheet__miss { -webkit-line-clamp: 1; font-size: 8pt; }
 .fit-1 .sheet__plan td { padding: 1mm 1.6mm; }
-.fit-1 .sheet__plan li { font-size: 8.5pt; }
+.fit-1 .sheet__plan td { font-size: 8pt; }
 .fit-2 .sheet__orig { -webkit-line-clamp: 1; }
 .fit-3 .sheet__orig { display: none; }
 .sheet__clipnote { display: none; font-size: 8.5pt; font-weight: 650; }

@@ -26,6 +26,7 @@ const listLine = (label, names) => {
 /** The one-page A4 handout. Used both for the on-screen preview and for printing. */
 export function sheetView({ curriculum, selection, programs, student, year }) {
   const marks = subjectMarks(programs, curriculum, selection);
+  const allSems = [...(curriculum.earlier ?? []), ...curriculum.semesters];
   const anyNotOffered = programs.some((p) => coverage(p, curriculum, selection).some((c) => c.notOffered.length));
   return html`<article class="sheet" aria-label="출력지 미리보기">
     <header class="sheet__head">
@@ -42,17 +43,17 @@ export function sheetView({ curriculum, selection, programs, student, year }) {
         : '아직 정하지 않음'}</td></tr>
     </table>
 
-    <h2 class="sheet__h">학기별 과목</h2>
+    <h2 class="sheet__h">학년·학기별 과목</h2>
     <table class="sheet__plan">
-      <thead><tr>${curriculum.semesters.map((s) => html`<th>${semesterLabel(s.key)}</th>`)}</tr></thead>
-      <tbody><tr>${curriculum.semesters.map((s) => html`<td>
+      <thead><tr>${allSems.map((s) => html`<th>${semesterLabel(s.key)}</th>`)}</tr></thead>
+      <tbody><tr>${allSems.map((s) => html`<td>
         <ul>
           ${s.groups.flatMap((g) => selection[g.id] ?? []).map((n) => html`<li class="is-pick">${withMark(n, marks)}</li>`)}
           ${s.fixed.map((f) => html`<li class="is-fixed">${withMark(f.name, marks)}</li>`)}
         </ul>
       </td>`)}</tr></tbody>
     </table>
-    <p class="sheet__legend">굵은 글씨: 내가 고른 과목 &nbsp; 흐린 글씨: 학교가 정한 과목 &nbsp; ${MARK.core} 핵심 &nbsp; ${MARK.rec} 권장 &nbsp; ${MARK.merged} 반영(구분 없음)</p>
+    <p class="sheet__legend">굵은 글씨: 내가 고른 과목 &nbsp; 보통 글씨: 학교가 정한 과목(지정·공통) &nbsp; ${MARK.core} 핵심 &nbsp; ${MARK.rec} 권장 &nbsp; ${MARK.merged} 반영(구분 없음)</p>
 
     ${programs.length ? html`<h2 class="sheet__h">희망 학과별 요구 과목</h2>
     <div class="sheet__cover">
@@ -75,8 +76,6 @@ export function sheetView({ curriculum, selection, programs, student, year }) {
     <p class="sheet__clipnote">내용이 길어 일부를 줄였어요. 원문은 화면의 희망 학과 단계에서 확인하세요.</p>
     ${anyNotOffered ? html`<p class="sheet__note">${JOINT_COURSE_NOTE}</p>` : ''}` : ''}
 
-    <h2 class="sheet__h">담임 상담 메모</h2>
-    <div class="sheet__memo"></div>
     <footer class="sheet__sign">
       <span>학생 확인 ____________</span><span>담임 확인 ____________</span>
     </footer>

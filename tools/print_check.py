@@ -1,6 +1,10 @@
 """Print checks for the A4 sheet. Needs: python3 -m http.server -d app 8000, Playwright, Chrome.
 Usage: python3 tools/print_check.py  -> prints PASS/FAIL lines, exit 1 on any FAIL."""
 import json, subprocess, sys
+import sys, os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools') if '__file__' in globals() else 'tools')
+sys.path.insert(0, '/home/claude/subject-planner/tools')
+from local_sheets import serve_local_sheets
 from playwright.sync_api import sync_playwright
 
 BASE = 'http://localhost:8000/'
@@ -16,9 +20,10 @@ def measure(pg):
       const s = document.querySelector('#sheet-root .sheet');
       if (!s) return null;
       const c = s.querySelector('.sheet__cover');
-      const memo = s.querySelector('.sheet__memo').getBoundingClientRect().height;
+      const memo = s.querySelector('.sheet__memo');
+      const heads = [...s.querySelectorAll('.sheet__plan thead th')].map((th) => th.textContent.trim());
       const clipped = s.classList.contains('is-clipped');
-      return { coverOverflow: c ? c.scrollHeight - c.clientHeight : 0, memo, clipped,
+      return { coverOverflow: c ? c.scrollHeight - c.clientHeight : 0, hasMemo: Boolean(memo), heads, clipped,
                noteVisible: clipped ? getComputedStyle(s.querySelector('.sheet__clipnote')).display !== 'none' : false,
                sheetOverflow: s.scrollHeight - s.clientHeight };
     }''')
@@ -28,6 +33,7 @@ with sync_playwright() as p:
     for mode in ['split', 'merged']:
         state = subprocess.check_output(['node', 'tools/make_worst_state.mjs', mode], text=True).strip()
         pg = b.new_page(viewport={'width': 1280, 'height': 900})
+        serve_local_sheets(pg)
         pg.goto(BASE); pg.evaluate('s => localStorage.setItem("subject-planner:v1", s)', state)
         pg.goto('about:blank'); pg.goto(BASE + '#review'); pg.wait_for_selector('.sheet')
         # Ctrl+P path: the browser fires beforeprint without our button
@@ -37,7 +43,8 @@ with sync_playwright() as p:
         check(f'{mode}: Ctrl+P renders the sheet', m is not None)
         if m:
             check(f'{mode}: nothing clipped silently', m['coverOverflow'] <= 1 or (m['clipped'] and m['noteVisible']), json.dumps(m))
-            check(f'{mode}: memo at least 40mm', m['memo'] >= 40 * MM - 1, f"{m['memo'] / MM:.1f}mm")
+            check(f'{mode}: no counseling memo box', not m['hasMemo'])
+            check(f'{mode}: all six semesters shown', m['heads'] == ['1학년 1학기', '1학년 2학기', '2학년 1학기', '2학년 2학기', '3학년 1학기', '3학년 2학기'], ','.join(m['heads']))
             check(f'{mode}: sheet content fits the page', m['sheetOverflow'] <= 1, str(m['sheetOverflow']))
         pdf = f'/tmp/sheet-{mode}.pdf'
         pg.pdf(path=pdf, format='A4', print_background=True)

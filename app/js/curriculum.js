@@ -1,7 +1,7 @@
 /** @typedef {{ name: string, raw: string, kind: '일'|'진'|'융'|null, credits: number|null }} Subject */
 /** @typedef {{ id: string, semester: string, pick: number, credits: number, subjects: Subject[] }} Group */
 /** @typedef {{ key: string, label: string, fixed: Subject[], groups: Group[] }} Semester */
-/** @typedef {{ year: string, semesters: Semester[], firstYear: Subject[] }} Curriculum  firstYear: 1학년 과목(선택 화면에는 안 나오지만 들은 과목으로 친다) */
+/** @typedef {{ year: string, semesters: Semester[], earlier: Semester[], firstYear: Subject[] }} Curriculum  earlier: 1학년 학기들(선택 없음), firstYear: 그 과목을 모은 것 */
 
 const SEMESTERS = [
   ['2학년 1학기', '2-1'], ['2학년 2학기', '2-2'], ['3학년 1학기', '3-1'], ['3학년 2학기', '3-2'],
@@ -85,13 +85,16 @@ export function parseCurriculum(rows, year) {
     }
     return { key, label, fixed, groups };
   });
-  const firstYear = [];
-  for (const label of ['1학년 1학기', '1학년 2학기']) {
+  const earlier = [['1학년 1학기', '1-1'], ['1학년 2학기', '1-2']].map(([label, key]) => {
     const col = header.indexOf(label);
-    if (col < 0) continue;
-    for (let i = fixedStart; i < fixedEnd; i++) {
-      if (clean(rows[i][col])) firstYear.push(parseSubjectCell(rows[i][col], rows[i][col + 1]));
+    const fixed = [];
+    if (col >= 0) {
+      for (let i = fixedStart; i < fixedEnd; i++) {
+        if (clean(rows[i][col])) fixed.push(parseSubjectCell(rows[i][col], rows[i][col + 1]));
+      }
     }
-  }
-  return { year, semesters, firstYear };
+    return { key, label, fixed, groups: [] };
+  }).filter((s) => s.fixed.length);
+  const firstYear = earlier.flatMap((s) => s.fixed);
+  return { year, semesters, earlier, firstYear };
 }
