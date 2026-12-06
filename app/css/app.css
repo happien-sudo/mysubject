@@ -295,3 +295,5 @@ a { color: var(--board); }
   #open-guide .long { display: none; }
   .stepper .step { padding: .25rem .375rem; }
 }
+
+.kem-warn { margin: .75rem 0 0; padding: .625rem .75rem; border-left: 3px solid var(--core, #b42318); background: #fbeceb; color: var(--core, #b42318); font-weight: 650; font-size: .875rem; line-height: 1.5; }

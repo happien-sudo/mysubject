@@ -57,13 +57,19 @@ export function creditSummary(selection, curriculum) {
   }
   const groups = CREDIT_GROUPS.map((g) => ({ key: g.key, label: g.label ?? g.key, credits: totals.get(g.key) }));
   const credit = (k) => totals.get(k);
+  const kem = credit('국어') + credit('영어') + credit('수학');
   return {
     groups,
-    kem: credit('국어') + credit('영어') + credit('수학'),
+    kem,
+    overKemLimit: kem > KEM_LIMIT,
     total: groups.reduce((n, g) => n + g.credits, 0),
     unknown,
   };
 }
+
+/** 고교학점제 수강신청 제한: 국어·영어·수학 합계 상한 */
+export const KEM_LIMIT = 81;
+export const KEM_WARNING = '고교학점제 수강신청 제한에 따라 국어, 영어, 수학 과목의 합계 학점수가 81학점을 넘을 수 없습니다.';
 
 const SCIENCE_FOUR = ['물리학', '화학', '생명과학', '지구과학'];
 

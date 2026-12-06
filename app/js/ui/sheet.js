@@ -4,7 +4,7 @@ import { normalizeName } from '../match.js';
 import { MARK, MARK_LABEL, kindOf, subjectMarks } from './common.js';
 import { semesterLabel } from './chooser.js';
 import { SCHOOL_NAME, JOINT_COURSE_NOTE } from '../config.js';
-import { creditSummary, isScienceFocus } from '../credits.js';
+import { creditSummary, isScienceFocus, KEM_WARNING } from '../credits.js';
 
 const today = () => {
   const d = new Date();
@@ -55,8 +55,8 @@ export function sheetView({ curriculum, selection, programs, student, year }) {
       <thead><tr>${allSems.map((s) => html`<th>${semesterLabel(s.key)}<span class="th-cr">${semCredits(s, selection)}학점</span></th>`)}</tr></thead>
       <tbody><tr>${allSems.map((s) => html`<td>
         <ul>
-          ${s.groups.flatMap((g) => (selection[g.id] ?? []).map((n) => html`<li class="is-pick">${withMark(n, marks, g.credits)}</li>`))}
           ${s.fixed.map((f) => html`<li class="is-fixed">${withMark(f.name, marks, f.credits)}</li>`)}
+          ${s.groups.flatMap((g) => (selection[g.id] ?? []).map((n) => html`<li class="is-pick">${withMark(n, marks, g.credits)}</li>`))}
         </ul>
       </td>`)}</tr></tbody>
     </table>
@@ -64,6 +64,7 @@ export function sheetView({ curriculum, selection, programs, student, year }) {
       <thead><tr>${credits.groups.map((g) => html`<th>${g.key}</th>`)}<th class="kem">국·영·수 합계</th><th class="sum">총 학점</th></tr></thead>
       <tbody><tr>${credits.groups.map((g) => html`<td>${g.credits}</td>`)}<td class="kem">${credits.kem}</td><td class="sum">${credits.total}</td></tr></tbody>
     </table>
+    ${credits.overKemLimit ? html`<p class="sheet__kemwarn">${KEM_WARNING}</p>` : ''}
     <p class="sheet__legend"><span class="lg-pick">내가 고른 과목</span> &nbsp; <span class="lg-fixed">학교가 정한 과목</span> &nbsp; 숫자: 학점 &nbsp; 생활·교양: 기술·가정, 정보, 제2외국어, 한문, 교양 &nbsp; ${MARK.core} 핵심 &nbsp; ${MARK.rec} 권장 &nbsp; ${MARK.merged} 반영(구분 없음)</p>
 
     ${programs.length ? html`<h2 class="sheet__h">희망 학과별 요구 과목</h2>

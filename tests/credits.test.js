@@ -39,3 +39,12 @@ test('과학중점과정 when 2학년 1학기 has all four science subjects', ()
   assert.equal(isScienceFocus(fullSelection(['물리학', '화학', '생명과학', '세계사']), cur), false);
   assert.equal(isScienceFocus({}, cur), false);
 });
+
+import { KEM_LIMIT } from '../app/js/credits.js';
+test('국·영·수 limit is 81 and flagged only when exceeded', () => {
+  assert.equal(KEM_LIMIT, 81);
+  const r = creditSummary(fullSelection(), cur);
+  assert.equal(r.overKemLimit, r.kem > 81);
+  const fixedOnly = creditSummary({}, cur);
+  assert.equal(fixedOnly.overKemLimit, fixedOnly.kem > 81);
+});

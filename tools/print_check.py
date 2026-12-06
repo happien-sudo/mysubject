@@ -25,8 +25,12 @@ def measure(pg):
       const who = s.querySelector('.sheet__who').textContent.replace(/\s+/g, ' ');
       const total = s.querySelector('.sheet__credits .sum + *, .sheet__credits td.sum')?.textContent.trim();
       const badge = Boolean(s.querySelector('.sheet__badge'));
+      const items = [...s.querySelectorAll('.sheet__plan tbody td')].map((td) => [...td.querySelectorAll('li')].map((li) => li.className));
+      const fixedFirst = items.every((lis) => { const i = lis.lastIndexOf('is-fixed'); const j = lis.indexOf('is-pick'); return j < 0 || i < 0 || i < j; });
+      const kem = Number(s.querySelector('.sheet__credits td.kem').textContent);
+      const warn = s.querySelector('.sheet__kemwarn')?.textContent.trim() ?? '';
       const clipped = s.classList.contains('is-clipped');
-      return { coverOverflow: c ? c.scrollHeight - c.clientHeight : 0, hasMemo: Boolean(memo), heads, who, total, badge, clipped,
+      return { coverOverflow: c ? c.scrollHeight - c.clientHeight : 0, hasMemo: Boolean(memo), heads, who, total, badge, fixedFirst, kem, warn, clipped,
                noteVisible: clipped ? getComputedStyle(s.querySelector('.sheet__clipnote')).display !== 'none' : false,
                sheetOverflow: s.scrollHeight - s.clientHeight };
     }''')
@@ -57,6 +61,9 @@ with sync_playwright() as p:
             check(f'{mode}: student id and name printed', '10305' in m['who'] and '홍길동' in m['who'], m['who'][:40])
             check(f'{mode}: total credits 174', m['total'] == '174', str(m['total']))
             check(f'{mode}: 과학중점과정 badge only when all four sciences', m['badge'] == (mode == 'science'))
+            check(f'{mode}: school-assigned subjects above chosen ones', m['fixedFirst'])
+            WARN = '고교학점제 수강신청 제한에 따라 국어, 영어, 수학 과목의 합계 학점수가 81학점을 넘을 수 없습니다.'
+            check(f'{mode}: 81학점 warning matches 국·영·수 total', (m['warn'] == WARN) == (m['kem'] > 81), f"kem={m['kem']} warn={bool(m['warn'])}")
         pdf = f'/tmp/sheet-{mode}.pdf'
         pg.pdf(path=pdf, format='A4', print_background=True)
         pages = subprocess.check_output(['pdfinfo', pdf], text=True)
