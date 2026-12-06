@@ -21,17 +21,25 @@ def measure(pg):
       if (!s) return null;
       const c = s.querySelector('.sheet__cover');
       const memo = s.querySelector('.sheet__memo');
-      const heads = [...s.querySelectorAll('.sheet__plan thead th')].map((th) => th.textContent.trim());
+      const heads = [...s.querySelectorAll('.sheet__plan thead th')].map((th) => th.firstChild.textContent.trim());
+      const who = s.querySelector('.sheet__who').textContent.replace(/\s+/g, ' ');
+      const total = s.querySelector('.sheet__credits .sum + *, .sheet__credits td.sum')?.textContent.trim();
+      const badge = Boolean(s.querySelector('.sheet__badge'));
       const clipped = s.classList.contains('is-clipped');
-      return { coverOverflow: c ? c.scrollHeight - c.clientHeight : 0, hasMemo: Boolean(memo), heads, clipped,
+      return { coverOverflow: c ? c.scrollHeight - c.clientHeight : 0, hasMemo: Boolean(memo), heads, who, total, badge, clipped,
                noteVisible: clipped ? getComputedStyle(s.querySelector('.sheet__clipnote')).display !== 'none' : false,
                sheetOverflow: s.scrollHeight - s.clientHeight };
     }''')
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
-    for mode in ['split', 'merged']:
-        state = subprocess.check_output(['node', 'tools/make_worst_state.mjs', mode], text=True).strip()
+    for mode in ['split', 'merged', 'science']:
+        if mode == 'science':
+            st = json.loads(subprocess.check_output(['node', 'tools/make_worst_state.mjs', 'split'], text=True))
+            st['selection']['2-1-A'] = ['물리학', '화학', '생명과학', '지구과학']
+            state = json.dumps(st)
+        else:
+            state = subprocess.check_output(['node', 'tools/make_worst_state.mjs', mode], text=True).strip()
         pg = b.new_page(viewport={'width': 1280, 'height': 900})
         serve_local_sheets(pg)
         pg.goto(BASE); pg.evaluate('s => localStorage.setItem("subject-planner:v1", s)', state)
@@ -46,6 +54,9 @@ with sync_playwright() as p:
             check(f'{mode}: no counseling memo box', not m['hasMemo'])
             check(f'{mode}: all six semesters shown', m['heads'] == ['1학년 1학기', '1학년 2학기', '2학년 1학기', '2학년 2학기', '3학년 1학기', '3학년 2학기'], ','.join(m['heads']))
             check(f'{mode}: sheet content fits the page', m['sheetOverflow'] <= 1, str(m['sheetOverflow']))
+            check(f'{mode}: student id and name printed', '10305' in m['who'] and '홍길동' in m['who'], m['who'][:40])
+            check(f'{mode}: total credits 174', m['total'] == '174', str(m['total']))
+            check(f'{mode}: 과학중점과정 badge only when all four sciences', m['badge'] == (mode == 'science'))
         pdf = f'/tmp/sheet-{mode}.pdf'
         pg.pdf(path=pdf, format='A4', print_background=True)
         pages = subprocess.check_output(['pdfinfo', pdf], text=True)

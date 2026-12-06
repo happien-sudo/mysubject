@@ -1,42 +1,70 @@
-/* A4 출력지 — 화면 미리보기와 인쇄에 같이 쓴다. 흑백 출력에서도 읽히도록 색보다 굵기·기호로 구분한다. */
+/* A4 출력지 — 화면 미리보기와 인쇄에 같이 쓴다.
+   색은 화면과 같은 교실 색(칠판 초록, 빨간 펜 핵심, 파란 펜 권장). 흑백으로 찍어도 기호·굵기로 구분된다. */
 .sheet {
-  width: 210mm; height: 297mm; overflow: hidden; padding: 12mm 13mm; background: #fff; color: #111;
+  --s-board: #234b43; --s-board-soft: #e4ece8; --s-board-line: #9fb8af;
+  --s-core: #b42318; --s-rec: #2850a8; --s-merged: #234b43; --s-ink: #141a19; --s-muted: #545c59;
+  width: 210mm; height: 297mm; overflow: hidden; padding: 11mm 12mm; background: #fff; color: var(--s-ink);
   font-size: 9.5pt; line-height: 1.45; display: flex; flex-direction: column; gap: 2.2mm;
 }
 .sheet h1, .sheet h2, .sheet h3, .sheet p { margin: 0; }
-.sheet__head { display: flex; justify-content: space-between; align-items: end; border-bottom: 1.5pt solid #111; padding-bottom: 2mm; }
-.sheet__school { font-size: 9pt; color: #444; }
+.sheet__head { display: flex; justify-content: space-between; align-items: end; background: var(--s-board); color: #fff; margin: -11mm -12mm 0; padding: 7mm 12mm 4mm; }
+.sheet__school { font-size: 9pt; opacity: .85; }
 .sheet__title { font-size: 17pt; font-weight: 800; letter-spacing: -0.02em; }
-.sheet__date { font-size: 9pt; }
+.sheet__date { font-size: 9pt; opacity: .85; }
 .sheet table { width: 100%; border-collapse: collapse; }
-.sheet__who th, .sheet__who td { border: 0.6pt solid #888; padding: 1.4mm 2mm; text-align: left; vertical-align: top; }
-.sheet__who th { width: 20mm; background: #f1f2f0; font-weight: 650; white-space: nowrap; }
+.sheet__who th, .sheet__who td { border: 0.6pt solid var(--s-board-line); padding: 1.4mm 2mm; text-align: left; vertical-align: top; }
+.sheet__who th { width: 20mm; background: var(--s-board-soft); color: var(--s-board); font-weight: 700; white-space: nowrap; }
+.sheet__who td { font-weight: 650; }
 .sheet__prog { margin-right: 4mm; white-space: nowrap; }
-.sheet__h { font-size: 10.5pt; font-weight: 750; margin-top: 1.5mm !important; }
+.sheet__h { font-size: 10.5pt; font-weight: 800; color: var(--s-board); margin-top: 1.2mm !important; display: flex; align-items: center; gap: 2mm; }
+.sheet__badge { font-size: 8.5pt; font-weight: 700; color: #fff; background: var(--s-core); border-radius: 2mm; padding: .3mm 2.2mm; }
+
 .sheet__plan { table-layout: fixed; }
-.sheet__plan th { border: 0.6pt solid #888; background: #f1f2f0; padding: 1mm .5mm; font-weight: 650; font-size: 8.5pt; }
-.sheet__plan td { border: 0.6pt solid #888; padding: 1.2mm 1.4mm; vertical-align: top; font-size: 8.5pt; line-height: 1.35; }
-.sheet__plan ul { list-style: none; margin: 0; padding: 0; }
-.sheet__plan li { padding: .15mm 0; }
-.sheet__plan li.is-pick { font-weight: 700; }
-.sheet__plan li.is-fixed { color: #444; }
-.sm { display: inline-block; width: 1.1em; font-size: .85em; }
-.sheet__legend { font-size: 8pt; color: #555; }
+.sheet__plan th { border: 0.6pt solid var(--s-board-line); background: var(--s-board); color: #fff; padding: 1mm .5mm; font-weight: 700; font-size: 8.5pt; }
+.th-cr { display: block; font-weight: 500; font-size: 7.5pt; opacity: .85; }
+.sheet__plan td { border: 0.6pt solid var(--s-board-line); padding: 1mm 1mm; vertical-align: top; font-size: 8pt; line-height: 1.3; }
+.sheet__plan ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5mm; }
+.sheet__plan li { display: flex; gap: .6mm; align-items: baseline; padding: .3mm .8mm; border-radius: 1mm; }
+.sheet__plan li .nm { flex: 1; }
+.sheet__plan li .cr { font-size: 7pt; color: var(--s-muted); font-weight: 600; }
+.sheet__plan li.is-pick { font-weight: 750; background: var(--s-board-soft); }
+.sheet__plan li.is-pick .cr { color: var(--s-board); }
+.sheet__plan li.is-fixed { color: #3a403e; }
+.sm { flex: none; width: 1em; font-size: .85em; }
+.sm--core { color: var(--s-core); }
+.sm--rec { color: var(--s-rec); }
+.sm--merged { color: var(--s-merged); }
+
+.sheet__credits { table-layout: fixed; }
+.sheet__credits th, .sheet__credits td { border: 0.6pt solid var(--s-board-line); text-align: center; padding: .8mm .5mm; font-size: 8pt; }
+.sheet__credits th { background: var(--s-board-soft); color: var(--s-board); font-weight: 700; }
+.sheet__credits td { font-weight: 700; font-size: 9.5pt; }
+.sheet__credits .kem { background: #fbeceb; color: var(--s-core); }
+.sheet__credits th.kem { color: var(--s-core); }
+.sheet__credits .sum { background: var(--s-board); color: #fff; }
+.sheet__legend { font-size: 7.5pt; color: var(--s-muted); }
+.lg-pick { font-weight: 750; background: var(--s-board-soft); padding: 0 1mm; border-radius: 1mm; color: var(--s-ink); }
+.lg-fixed { color: #3a403e; }
+
 .sheet__cover { display: grid; align-content: start; gap: 2mm; flex: 1 1 auto; min-height: 0; overflow: hidden; }
-.sheet__cover section { border: 0.6pt solid #888; padding: 1.6mm 2.4mm; break-inside: avoid; }
-.sheet__cover h3 { font-size: 9.5pt; font-weight: 750; }
+.sheet__cover section { border: 0.6pt solid var(--s-board-line); border-left: 1.6mm solid var(--s-board); padding: 1.6mm 2.4mm; break-inside: avoid; }
+.sheet__cover h3 { font-size: 9.5pt; font-weight: 800; color: var(--s-board); }
 .sheet__req { margin-top: .8mm; }
-.sheet__orig { color: #555; font-size: 8pt; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
+.sheet__req strong { font-weight: 750; }
+.req--core strong { color: var(--s-core); }
+.req--rec strong { color: var(--s-rec); }
+.req--merged strong { color: var(--s-merged); }
+.sheet__orig { color: var(--s-muted); font-size: 8pt; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
 .sheet__miss { font-size: 8.5pt; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.sheet__note { font-size: 8.5pt; border-left: 1.5pt solid #111; padding-left: 2mm; }
-.sheet__sign { display: flex; justify-content: flex-end; gap: 12mm; font-size: 9.5pt; padding-top: 2mm; }
+.sheet__note { font-size: 8.5pt; border-left: 1.5pt solid var(--s-core); padding-left: 2mm; }
+.sheet__sign { display: flex; justify-content: flex-end; gap: 12mm; font-size: 9.5pt; padding-top: 2mm; margin-top: auto; }
+
 /* 내용이 넘칠 때 fitSheet()가 단계를 올린다: 1 촘촘하게 → 2 원문 1줄 → 3 원문 숨김. 그래도 넘치면 안내문을 보인다 */
 .fit-1 { gap: 1.6mm; }
 .fit-1 .sheet__orig { -webkit-line-clamp: 2; font-size: 7.5pt; }
 .fit-1 .sheet__miss { -webkit-line-clamp: 1; font-size: 8pt; }
-.fit-1 .sheet__plan td { padding: 1mm 1.6mm; }
-.fit-1 .sheet__plan td { font-size: 8pt; }
+.fit-1 .sheet__plan td { font-size: 7.5pt; }
 .fit-2 .sheet__orig { -webkit-line-clamp: 1; }
 .fit-3 .sheet__orig { display: none; }
-.sheet__clipnote { display: none; font-size: 8.5pt; font-weight: 650; }
+.sheet__clipnote { display: none; font-size: 8.5pt; font-weight: 650; color: var(--s-core); }
 .sheet.is-clipped .sheet__clipnote { display: block; }
