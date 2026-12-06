@@ -87,7 +87,11 @@ async function render() {
   if (!app.data || app.data.curriculum.year !== app.state.year) { if (await ensureData()) render(); else render(); return; }
 
   if (view === 'programs') {
-    main.innerHTML = String(programsView({ ...ctx(), picked: pickedPrograms(), query: app.query, fromCache: app.data.fromCache }));
+    // ctx().programs는 '담은 학과'라서, 검색 대상은 전체 학과 목록으로 덮어쓴다 (담기 후 결과가 사라지던 문제)
+    const keep = $('#search-results')?.scrollTop ?? 0;
+    main.innerHTML = String(programsView({ ...ctx(), programs: app.data.programs, picked: pickedPrograms(), query: app.query, fromCache: app.data.fromCache }));
+    const list = $('#search-results');
+    if (list) list.scrollTop = keep;
   } else if (view === 'choose') {
     main.innerHTML = String(chooserView({ ...ctx(), tab: app.tab }));
   } else if (view === 'review') {
