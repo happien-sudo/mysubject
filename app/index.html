@@ -18,10 +18,13 @@
     <div class="topbar__inner">
       <a class="brand" href="#start">
         <span class="brand__mark" aria-hidden="true"></span>
-        <span class="brand__text"><strong>선택과목 설계</strong><span id="school-name"></span></span>
+        <span class="brand__text"><span id="school-name"></span><strong>선택과목 설계</strong></span>
       </a>
       <nav class="stepper" id="stepper" aria-label="진행 단계"></nav>
-      <button type="button" class="btn btn--quiet" id="open-guide"><span class="long">고교학점제 </span>안내</button>
+      <div class="topbar__tools">
+        <button type="button" class="btn btn--quiet" id="reset-all" title="고른 내용을 모두 지우고 처음부터">초기화</button>
+        <button type="button" class="btn btn--quiet" id="open-guide"><span class="long">고교학점제 </span>안내</button>
+      </div>
     </div>
   </header>
 

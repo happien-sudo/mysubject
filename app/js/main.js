@@ -263,13 +263,29 @@ window.addEventListener('afterprint', () => {
     title: '이 기기에서 기록을 지울까요?',
     body: '학교 컴퓨터처럼 여러 사람이 쓰는 기기라면 지우는 게 좋아요. 내 기기라면 남겨 두고 나중에 고칠 수 있어요.',
     yes: '지우기', no: '남겨 두기',
-    onYes: () => {
-      clearState();
-      app.state = { ...EMPTY, student: { id: '', name: '' } };
-      app.tab = '2-1'; app.query = '';
-      location.hash = '#start';
-      toast('기록을 지웠어요.');
-    },
+    onYes: () => resetAll('기록을 지웠어요.'),
+  });
+});
+
+/** 입학년도·희망 학과·고른 과목·학번과 이름을 모두 지우고 첫 화면으로 */
+function resetAll(message) {
+  clearState();
+  app.state = { ...EMPTY, student: { id: '', name: '' } };
+  app.tab = '2-1'; app.query = '';
+  if (location.hash === '#start') render(); else location.hash = '#start';
+  window.scrollTo(0, 0);
+  toast(message);
+}
+
+$('#reset-all').addEventListener('click', () => {
+  const s = app.state;
+  const hasAnything = s.year || s.programIds.length || Object.values(s.selection).some((n) => n.length) || s.student.id || s.student.name;
+  if (!hasAnything) { toast('지울 내용이 없어요.'); return; }
+  askConfirm({
+    title: '처음부터 다시 할까요?',
+    body: '입학년도, 담은 희망 학과, 고른 과목, 과학중점과정 선택, 학번과 이름이 모두 지워져요. 지운 내용은 되돌릴 수 없어요.',
+    yes: '모두 지우기', no: '취소',
+    onYes: () => resetAll('모두 지웠어요. 처음부터 다시 골라 주세요.'),
   });
 });
 
