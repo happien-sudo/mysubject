@@ -1,0 +1,11 @@
+import { readFileSync } from 'node:fs';
+const R = new URL('../app/js/', import.meta.url).href;
+const { parseCSV } = await import(R + 'csv.js');
+const { parseUniversities } = await import(R + 'universities.js');
+const { parseCurriculum } = await import(R + 'curriculum.js');
+const p = parseUniversities(parseCSV(readFileSync('../app/data/universities.csv', 'utf8')));
+const longest = [...p].sort((a, b) => (b.core + b.recommended + b.note).length - (a.core + a.recommended + a.note).length).slice(0, 3);
+const cur = parseCurriculum(parseCSV(readFileSync('../app/data/curriculum-2027.csv', 'utf8')), '2027');
+const selection = {};
+for (const s of cur.semesters) for (const g of s.groups) selection[g.id] = g.subjects.slice(0, g.pick).map((x) => x.name);
+console.log(JSON.stringify({ year: '2027', programIds: longest.map((x) => x.id), selection, student: { id: '10305', name: '홍길동' } }));

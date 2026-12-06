@@ -1,0 +1,221 @@
+import { loadData, DataUnavailableError } from './data.js';
+import { loadState, saveState, clearState } from './store.js';
+import { toggleSubject, pruneSelection } from './selection.js';
+import { SCHOOL_NAME } from './config.js';
+import { GUIDE } from './guide.js';
+import { html, $, $$ } from './ui/dom.js';
+import { startView } from './ui/start.js';
+import { programsView, resultsList, MAX_PROGRAMS } from './ui/programs.js';
+import { chooserView } from './ui/chooser.js';
+import { reviewView } from './ui/review.js';
+import { sheetView } from './ui/sheet.js';
+
+const EMPTY = { year: null, programIds: [], selection: {}, student: { id: '', name: '' } };
+const app = {
+  state: { ...EMPTY, ...(loadState() ?? {}) },
+  data: null,        // { programs, curriculum, fromCache }
+  loading: false,
+  error: null,
+  tab: '2-1',
+  query: '',
+};
+const main = $('#main');
+
+const STEPS = [['programs', '희망 학과'], ['choose', '과목 고르기'], ['review', '확인·출력']];
+const route = () => (location.hash.slice(1) || 'start');
+
+function persist() { saveState(app.state); }
+
+function pickedPrograms() {
+  if (!app.data) return [];
+  const byId = new Map(app.data.programs.map((p) => [p.id, p]));
+  return app.state.programIds.map((id) => byId.get(id)).filter(Boolean);
+}
+
+function ctx() {
+  return {
+    curriculum: app.data.curriculum,
+    selection: app.state.selection,
+    programs: pickedPrograms(),
+    student: app.state.student,
+    year: app.state.year,
+  };
+}
+
+async function ensureData() {
+  if (app.data && app.data.curriculum.year === app.state.year) return true;
+  app.loading = true; app.error = null; render();
+  try {
+    app.data = await loadData(app.state.year);
+    app.state.selection = pruneSelection(app.state.selection, app.data.curriculum);
+    const ids = new Set(app.data.programs.map((p) => p.id));
+    app.state.programIds = app.state.programIds.filter((id) => ids.has(id));
+    persist();
+    return true;
+  } catch (err) {
+    app.error = err instanceof DataUnavailableError ? err.message : '자료를 읽는 중 문제가 생겼어요. 선생님께 알려 주세요.';
+    console.error(err);
+    return false;
+  } finally {
+    app.loading = false;
+  }
+}
+
+function renderStepper(view) {
+  const idx = STEPS.findIndex(([k]) => k === view);
+  const unlocked = Boolean(app.state.year);
+  $('#stepper').innerHTML = String(html`<ol>${STEPS.map(([k, label], i) => html`<li>
+    <a class="step ${i < idx ? 'is-done' : ''}" href="#${k}" ${i === idx ? html`aria-current="step"` : ''} ${unlocked ? '' : html`aria-disabled="true" tabindex="-1"`}>
+      <span class="step__num">${i + 1}</span><span class="step__label">${label}</span>
+    </a></li>`)}</ol>`);
+}
+
+async function render() {
+  const view = route();
+  renderStepper(view);
+  if (view === 'start' || !app.state.year) {
+    main.innerHTML = String(startView({ year: app.state.year, hasSaved: Object.keys(app.state.selection).length > 0 }));
+    if (view !== 'start') history.replaceState(null, '', '#start');
+    return;
+  }
+  if (app.loading) { main.innerHTML = String(html`<div class="state"><p>자료를 불러오는 중이에요…</p></div>`); return; }
+  if (app.error) {
+    main.innerHTML = String(html`<div class="state"><p>${app.error}</p><button class="btn btn--primary" data-action="retry">다시 시도</button></div>`);
+    return;
+  }
+  if (!app.data || app.data.curriculum.year !== app.state.year) { if (await ensureData()) render(); else render(); return; }
+
+  if (view === 'programs') {
+    main.innerHTML = String(programsView({ ...ctx(), picked: pickedPrograms(), query: app.query, fromCache: app.data.fromCache }));
+  } else if (view === 'choose') {
+    main.innerHTML = String(chooserView({ ...ctx(), tab: app.tab }));
+  } else if (view === 'review') {
+    main.innerHTML = String(reviewView(ctx()));
+  } else {
+    location.hash = '#programs';
+  }
+}
+
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('is-on');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.classList.remove('is-on'), 2400);
+}
+
+/* ---------- 이벤트 ---------- */
+main.addEventListener('submit', (e) => {
+  if (e.target.id === 'start-form') {
+    e.preventDefault();
+    const year = new FormData(e.target).get('year');
+    if (!year) return;
+    if (app.state.year && app.state.year !== year) app.state = { ...EMPTY, student: app.state.student };
+    app.state.year = String(year);
+    persist();
+    location.hash = '#programs';
+  }
+  if (e.target.id === 'student-form') e.preventDefault();
+});
+
+main.addEventListener('change', (e) => {
+  if (e.target.name === 'year') {
+    const btn = $('#start-form button[type=submit]');
+    if (btn) btn.disabled = false;
+  }
+});
+
+main.addEventListener('input', (e) => {
+  if (e.target.id === 'program-search') {
+    app.query = e.target.value;
+    $('#search-results').innerHTML = String(resultsList(app.data.programs, app.query, app.state.programIds));
+  }
+  if (e.target.form?.id === 'student-form') {
+    app.state.student = { ...app.state.student, [e.target.name]: e.target.value.trim() };
+    persist();
+    const preview = $('.sheet-preview');
+    if (preview) preview.innerHTML = String(sheetView(ctx()));
+  }
+});
+
+main.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const { action } = el.dataset;
+  if (el.getAttribute('aria-disabled') === 'true') {
+    if (action === 'toggle') toast('이 선택군은 다 골랐어요. 바꾸려면 고른 과목을 먼저 빼세요.');
+    return;
+  }
+  if (action === 'add-program') {
+    if (app.state.programIds.length >= MAX_PROGRAMS) { toast(`희망 학과는 ${MAX_PROGRAMS}개까지 담을 수 있어요.`); return; }
+    if (!app.state.programIds.includes(el.dataset.id)) app.state.programIds = [...app.state.programIds, el.dataset.id];
+    persist(); render();
+  } else if (action === 'remove-program') {
+    app.state.programIds = app.state.programIds.filter((id) => id !== el.dataset.id);
+    persist(); render();
+  } else if (action === 'toggle') {
+    const before = app.state.selection;
+    app.state.selection = toggleSubject(before, app.data.curriculum, el.dataset.group, el.dataset.name);
+    if (before === app.state.selection) toast('다른 선택군에서 이미 고른 과목이에요.');
+    persist();
+    const y = window.scrollY;
+    render();
+    window.scrollTo(0, y);
+    const again = $(`.subject[data-group="${CSS.escape(el.dataset.group)}"][data-name="${CSS.escape(el.dataset.name)}"]`);
+    again?.focus({ preventScroll: true });
+  } else if (action === 'tab' || action === 'goto-tab') {
+    app.tab = el.dataset.tab;
+    if (action === 'tab') { render(); $(`#tab-${app.tab}`)?.focus(); window.scrollTo(0, 0); }
+  } else if (action === 'print') {
+    $('#sheet-root').innerHTML = String(sheetView(ctx()));
+    window.print();
+  } else if (action === 'retry') {
+    app.error = null; render();
+  }
+});
+
+// 학기 탭: 좌우 화살표로 이동
+main.addEventListener('keydown', (e) => {
+  if (!e.target.matches('.tab') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  const tabs = $$('.tab');
+  const i = tabs.indexOf(e.target) + (e.key === 'ArrowRight' ? 1 : -1);
+  tabs[(i + tabs.length) % tabs.length].click();
+});
+
+window.addEventListener('afterprint', () => {
+  if (route() !== 'review') return;
+  const dlg = $('#confirm');
+  dlg.innerHTML = String(html`<form method="dialog">
+    <div class="dialog__head"><h2 id="confirm-title">이 기기에서 기록을 지울까요?</h2></div>
+    <div class="dialog__body"><p>학교 컴퓨터처럼 여러 사람이 쓰는 기기라면 지우는 게 좋아요. 내 기기라면 남겨 두고 나중에 고칠 수 있어요.</p></div>
+    <div class="dialog__foot">
+      <button class="btn" value="keep">남겨 두기</button>
+      <button class="btn btn--primary" value="clear">지우기</button>
+    </div></form>`);
+  dlg.onclose = () => {
+    if (dlg.returnValue === 'clear') {
+      clearState();
+      app.state = { ...EMPTY, student: { id: '', name: '' } };
+      app.tab = '2-1'; app.query = '';
+      location.hash = '#start';
+      toast('기록을 지웠어요.');
+    }
+  };
+  dlg.showModal();
+});
+
+/* ---------- 안내 ---------- */
+$('#open-guide').addEventListener('click', () => {
+  const dlg = $('#guide');
+  dlg.innerHTML = String(html`<div class="dialog__head"><h2 id="guide-title">고교학점제 안내</h2>
+      <form method="dialog"><button class="btn btn--quiet btn--small">닫기</button></form></div>
+    <div class="dialog__body">
+      <ol class="guide">${GUIDE.map((g) => html`<li><h3>${g.title}</h3><ul>${g.body.map((b) => html`<li>${b}</li>`)}</ul></li>`)}</ol>
+      <p class="guide__source">출처: 경기도교육청 「모두의 성장을 지원하는 경기 고교학점제」 안내 연수 자료</p>
+    </div>`);
+  dlg.showModal();
+});
+
+if (SCHOOL_NAME) $('#school-name').textContent = SCHOOL_NAME;
+window.addEventListener('hashchange', () => { render(); main.focus({ preventScroll: true }); window.scrollTo(0, 0); });
+render();

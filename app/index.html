@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>선택과목 설계 | 2·3학년 과목 고르기</title>
+  <meta name="description" content="희망 대학·학과의 핵심과목과 권장과목을 보며 2·3학년 선택과목을 짜 보고, 담임 상담용 한 장을 출력합니다.">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/sheet.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+</head>
+<body>
+  <a class="skip" href="#main">본문으로 건너뛰기</a>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="#start">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__text"><strong>선택과목 설계</strong><span id="school-name"></span></span>
+      </a>
+      <nav class="stepper" id="stepper" aria-label="진행 단계"></nav>
+      <button type="button" class="btn btn--quiet" id="open-guide"><span class="long">고교학점제 </span>안내</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <div id="sheet-root"></div>
+
+  <dialog id="guide" class="dialog dialog--guide" aria-labelledby="guide-title"></dialog>
+  <dialog id="confirm" class="dialog dialog--confirm" aria-labelledby="confirm-title"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

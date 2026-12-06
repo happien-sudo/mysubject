@@ -1,0 +1,7 @@
+/* 인쇄: 출력지만 A4 세로 한 장으로 */
+@page { size: A4 portrait; margin: 0; }
+html, body { background: #fff !important; }
+body > *:not(#sheet-root) { display: none !important; }
+#sheet-root { display: block !important; }
+#sheet-root .sheet { width: 210mm; height: 297mm; min-height: 0; overflow: hidden; box-shadow: none; }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
