@@ -27,13 +27,21 @@ function groupBlock(group, selection, marks) {
   return html`<section class="panel group ${full ? 'is-full' : ''}" aria-labelledby="g-${group.id}">
     <div class="group__head">
       <h3 id="g-${group.id}">선택군 ${letter}</h3>
-      <p class="group__count">${group.subjects.length}과목 중 <strong>${chosen.length}/${group.pick}</strong>개 선택, 과목당 ${group.credits}학점</p>
+      <p class="group__count">
+        <span class="pips" aria-hidden="true">${Array.from({ length: group.pick }, (_, i) => html`<i class="${i < chosen.length ? 'on' : ''}"></i>`)}</span>
+        ${group.subjects.length}과목 중 <strong>${chosen.length}/${group.pick}</strong>개 선택, 과목당 ${group.credits}학점</p>
     </div>
     <ul class="subjects">${group.subjects.map((s) => subjectButton(s, group, chosen, full, marks, elsewhere.has(s.name)))}</ul>
   </section>`;
 }
 
+/* 방금 담은 과목은 과목표에서 잠깐 분필색으로 표시해 어디에 들어갔는지 보여 준다 */
+let fresh = null;
+export const markFresh = (name) => { fresh = name; };
+
 export function timetable(curriculum, selection) {
+  const justAdded = fresh;
+  fresh = null;
   return html`<section class="timetable" aria-label="내 과목표">
     <h2>내 2·3학년 과목표</h2>
     <div class="timetable__grid">
@@ -43,7 +51,7 @@ export function timetable(curriculum, selection) {
           <h3>${semesterLabel(sem.key)}</h3>
           <ul>
             ${sem.fixed.map((s) => html`<li class="is-fixed">${s.name}</li>`)}
-            ${picks.map((n) => html`<li class="is-pick">${n}</li>`)}
+            ${picks.map((n) => html`<li class="is-pick ${n === justAdded ? 'is-new' : ''}">${n}</li>`)}
             ${picks.length ? '' : html`<li class="timetable__empty">선택 과목 없음</li>`}
           </ul>
         </div>`;

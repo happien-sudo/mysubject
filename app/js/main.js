@@ -7,7 +7,7 @@ import { GUIDE } from './guide.js';
 import { html, $, $$ } from './ui/dom.js';
 import { startView } from './ui/start.js';
 import { programsView, resultsList, MAX_PROGRAMS } from './ui/programs.js';
-import { chooserView } from './ui/chooser.js';
+import { chooserView, markFresh } from './ui/chooser.js';
 import { reviewView } from './ui/review.js';
 import { sheetView } from './ui/sheet.js';
 import { fitSheet } from './ui/fit.js';
@@ -69,7 +69,7 @@ function renderStepper(view) {
   const unlocked = Boolean(app.state.year);
   $('#stepper').innerHTML = String(html`<ol>${STEPS.map(([k, label], i) => html`<li>
     <a class="step ${i < idx ? 'is-done' : ''}" href="#${k}" ${i === idx ? html`aria-current="step"` : ''} ${unlocked ? '' : html`aria-disabled="true" tabindex="-1"`}>
-      <span class="step__num">${i + 1}</span><span class="step__label">${label}</span>
+      <span class="step__num">${i < idx ? '✓' : i + 1}</span><span class="step__label">${label}</span>
     </a></li>`)}</ol>`);
 }
 
@@ -223,6 +223,8 @@ main.addEventListener('click', (e) => {
   } else if (action === 'toggle') {
     const before = app.state.selection;
     app.state.selection = toggleSubject(before, app.data.curriculum, el.dataset.group, el.dataset.name);
+    const added = (app.state.selection[el.dataset.group] ?? []).includes(el.dataset.name);
+    markFresh(added ? el.dataset.name : null);
     if (before === app.state.selection) toast('다른 선택군에서 이미 고른 과목이에요.');
     else {
       const was = checkPlan(before, app.data.curriculum).kem.over;
