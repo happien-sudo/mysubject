@@ -28,7 +28,7 @@ export function startView({ year, hasSaved }) {
             <div class="years">
               ${YEARS.map((y) => html`<label class="year">
                 <input type="radio" name="year" value="${y}" ${y === year ? html`checked` : ''}>
-                <span>${y}년 입학<small>${GRADE_OF(y)}</small></span>
+                <span><strong class="year__num">${y}</strong><span class="year__label">년 입학</span><small>${GRADE_OF(y) || '입학 예정'}</small></span>
               </label>`)}
             </div>
           </fieldset>
@@ -51,7 +51,7 @@ export function startView({ year, hasSaved }) {
             ${slots.map((s) => (s ? html`<div class="board__slot board__slot--fill">${s}</div>` : html`<div class="board__slot"></div>`))}
           </div>`)}
         </div>
-        <p class="board__note">학과를 고르고 학기별 선택군을 채우면 상담용 한 장이 완성돼요.</p>
+        <p class="board__note"><span class="board__chalk" aria-hidden="true"></span>학과를 고르고 학기별 선택군을 채우면 상담용 한 장이 완성돼요.</p>
       </aside>
     </section>
   </div>`;
